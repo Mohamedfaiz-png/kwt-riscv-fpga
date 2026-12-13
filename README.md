@@ -2,6 +2,24 @@
 
 A 50 MHz **RV32IM RISC-V (`picorv32`)** and **Keyword Transformer (KWT-Tiny)** 5-class speech recognition SoC (`yes`, `no`, `up`, `down`, `unknown`) implemented in pure **Verilog-2001** on the **Digilent ZedBoard (Xilinx Zynq-7000 `xc7z020clg484-1`)** using **AMD Xilinx Vivado 2025.1**.
 
+## System Architecture
+
+```mermaid
+flowchart LR
+    CLK["100 MHz Clock & Reset (clk_100m, rst_btn)"] --> CRG["clk_rst_gen (50 MHz clk_50m, rst_n)"]
+    CRG --> CPU["picorv32 (RV32IM + Zero-Skip ALU + Booth Mul)"]
+
+    CPU -- "PCPI Custom-1 Bus" --> ACC["kwt_opt_pcpi_accel (BMAC4, EXP/INV, GELU, FP32-Q8.24)"]
+    ACC -- "pcpi_rd, zero_skip_cnt" --> CPU
+
+    CPU -- "Memory / MMIO Bus" --> BRAM["bram_64kb (64 KB, 16x RAMB36E1)"]
+    CPU -- "0x1000_0000 - 0x1000_0004" --> UART["uart_rx / uart_tx (115,200 baud 8-N-1)"]
+    CPU -- "0x1000_0008" --> GPIO["gpio_ctrl (SW[2:0], BTNC, LD[7:0])"]
+
+    UART --> PINS["uart_rx_pin / uart_tx_pin"]
+    GPIO --> LEDS["ZedBoard Switches, Button & LEDs"]
+```
+
 ## Key Features
 - **Custom PCPI Transformer Accelerator (`kwt_opt_pcpi_accel.v`):**
   - 4-lane INT8 zero-skipping Compressed Booth MAC (`KWT.BMAC4`)
