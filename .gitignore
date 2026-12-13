@@ -1,0 +1,15 @@
+*.jou
+*.log
+*.str
+*.vvp
+*.vcd
+*.bit
+*.dcp
+.Xil/
+*.runs/
+*.cache/
+*.sim/
+*.gen/
+*.hw/
+*.ip_user_files/
+asic/
